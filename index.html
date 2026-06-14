@@ -290,6 +290,8 @@
       <input id="rpQuestion" type="text" placeholder="如：我们第一次见面在哪个城市？">
       <label>正确答案</label>
       <input id="rpAnswer" type="text" placeholder="如：北京">
+      <label>支付宝口令（答对后揭晓，真钱在支付宝领取）</label>
+      <input id="rpCode" type="text" placeholder="如：生日快乐（在支付宝发口令红包时设的口令）">
       <div class="msg" id="setupMsg"></div>
       <div class="row">
         <button class="ghost" id="setupCancel" style="color:#666;background:#eee;">取消</button>
@@ -338,10 +340,16 @@
         <div class="from" id="rwFrom">好友 的红包</div>
         <div class="wish">恭喜发财，生日快乐 🎉</div>
         <div class="amt" id="rwAmount"><small>¥</small>0.00</div>
-        <div class="unit">已存入零钱（演示）</div>
         <div class="coin">🪙</div>
+        <div id="rwCodeBox" style="margin-top:18px;background:rgba(0,0,0,.18);border-radius:12px;padding:14px;">
+          <div style="font-size:12px;opacity:.9;">📋 支付宝口令（复制后打开支付宝粘贴领取）</div>
+          <div id="rwCode" style="font-size:24px;font-weight:800;letter-spacing:1px;margin:8px 0;word-break:break-all;">—</div>
+          <button id="copyCode" style="background:#fff;color:#e8492f;padding:8px 18px;font-size:14px;">复制口令</button>
+          <div id="copyCodeMsg" style="font-size:12px;margin-top:8px;min-height:16px;opacity:.95;"></div>
+        </div>
+        <div id="rwNoCode" class="unit" style="display:none;">恭喜领取成功 🎉</div>
       </div>
-      <div class="foot" id="rwClose">查看领取详情 ›</div>
+      <div class="foot" id="rwClose">完成 ›</div>
     </div>
   </div>
 
@@ -447,6 +455,7 @@
     const amount = document.getElementById('rpAmount').value.trim();
     const question = document.getElementById('rpQuestion').value.trim();
     const answer = document.getElementById('rpAnswer').value.trim();
+    const code = document.getElementById('rpCode').value.trim();
     const msg = document.getElementById('setupMsg');
     if (!amount || Number(amount) <= 0) { msg.className = 'msg err'; msg.textContent = '请输入有效金额'; return; }
     if (!question) { msg.className = 'msg err'; msg.textContent = '请设置一个问题'; return; }
@@ -455,6 +464,7 @@
     redpacket.dataset.amount = amount;
     redpacket.dataset.question = question;
     redpacket.dataset.answer = answer;
+    redpacket.dataset.code = code;
     redpacket.dataset.set = '1';
     redpacket.dataset.opened = '';
     redpacket.classList.remove('opened');
@@ -482,8 +492,31 @@
     const amt = Number(redpacket.dataset.amount);
     document.getElementById('rwFrom').textContent = `${from} 的红包`;
     document.getElementById('rwAmount').innerHTML = `<small>¥</small>${amt.toFixed(2)}`;
+    const code = redpacket.dataset.code || '';
+    const codeBox = document.getElementById('rwCodeBox');
+    const noCode = document.getElementById('rwNoCode');
+    document.getElementById('copyCodeMsg').textContent = '';
+    if (code) {
+      document.getElementById('rwCode').textContent = code;
+      codeBox.style.display = 'block';
+      noCode.style.display = 'none';
+    } else {
+      codeBox.style.display = 'none';
+      noCode.style.display = 'block';
+    }
     rewardModal.classList.add('show');
   }
+  document.getElementById('copyCode').addEventListener('click', async () => {
+    const code = redpacket.dataset.code || '';
+    const m = document.getElementById('copyCodeMsg');
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      m.textContent = '✅ 已复制！打开支付宝，在搜索框粘贴口令即可领取';
+    } catch {
+      m.textContent = '请手动复制上面的口令，到支付宝搜索框粘贴领取';
+    }
+  });
   document.getElementById('answerSubmit').addEventListener('click', () => {
     const input = document.getElementById('answerInput').value;
     const msg = document.getElementById('qMsg');
@@ -523,6 +556,7 @@
     redpacket.dataset.amount = cfg.m;
     redpacket.dataset.question = cfg.q;
     redpacket.dataset.answer = cfg.a;
+    redpacket.dataset.code = cfg.c || '';
     redpacket.dataset.set = '1';
     redpacket.dataset.opened = '';
     redpacket.classList.remove('opened');
@@ -546,7 +580,8 @@
       f: redpacket.dataset.from,
       m: redpacket.dataset.amount,
       q: redpacket.dataset.question,
-      a: redpacket.dataset.answer
+      a: redpacket.dataset.answer,
+      c: redpacket.dataset.code || ''
     };
     const token = b64encode(JSON.stringify(cfg));
     const base = location.origin && location.origin !== 'null'
