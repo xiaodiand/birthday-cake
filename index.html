@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 20岁生日快乐</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: linear-gradient(160deg, #1a1340 0%, #3b2a6b 45%, #6b3fa0 100%);
+    color: #fff;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px 0 70px;
+    user-select: none;
+  }
+
+  #message {
+    text-align: center;
+    font-size: clamp(26px, 5vw, 50px);
+    font-weight: 800;
+    margin-bottom: 14px;
+    padding: 0 16px;
+    text-shadow: 0 0 18px rgba(255,210,120,.6), 0 4px 10px rgba(0,0,0,.4);
+    background: linear-gradient(90deg, #ffd86b, #ff9a8b, #ffd86b);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 4s linear infinite;
+    transition: opacity .5s ease;
+  }
+  #message.fade { opacity: 0; }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  #subtitle {
+    text-align: center;
+    font-size: clamp(14px, 2.2vw, 18px);
+    opacity: .85;
+    margin-bottom: 6px;
+    min-height: 24px;
+    padding: 0 16px;
+  }
+
+  .stage { position: relative; width: 320px; height: 380px; cursor: pointer; }
+
+  /* 数字蜡烛 */
+  .candles {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 14px;
+    z-index: 5;
+  }
+  .digit-candle {
+    position: relative;
+    width: 54px; height: 86px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff8fab, #ff5d8f);
+    box-shadow: inset -4px 0 rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,.35);
+  }
+  .digit-candle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: repeating-linear-gradient(60deg, rgba(255,255,255,.18) 0 6px, transparent 6px 18px);
+    pointer-events: none;
+  }
+  .flame {
+    position: absolute;
+    top: -28px; left: 50%;
+    transform: translateX(-50%);
+    width: 18px; height: 30px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 50% 75%, #fff 0%, #ffd86b 35%, #ff8a00 70%, #ff4500 100%);
+    box-shadow: 0 0 20px 7px rgba(255,160,0,.7);
+    transform-origin: bottom center;
+    animation: flicker .12s infinite alternate;
+    transition: opacity .25s, transform .25s;
+  }
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+    to   { transform: translateX(-52%) scale(1.07) rotate(2deg); }
+  }
+  .digit-candle.out .flame { opacity: 0; transform: translateX(-50%) scale(0); box-shadow: none; }
+  .smoke {
+    position: absolute;
+    top: -24px; left: 50%;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(220,220,220,.6);
+    opacity: 0; pointer-events: none;
+  }
+  .digit-candle.out .smoke { animation: smoke 1.2s ease-out forwards; }
+  @keyframes smoke {
+    0%   { opacity: .7; transform: translate(-50%, 0) scale(.6); }
+    100% { opacity: 0;  transform: translate(-30%, -55px) scale(2.4); }
+  }
+
+  /* 蛋糕 */
+  .cake { position: absolute; bottom: 22px; left: 0; right: 0; }
+  .layer { margin: 0 auto; border-radius: 16px; position: relative; box-shadow: inset 0 -10px rgba(0,0,0,.12); }
+  .icing { position: absolute; top: -10px; left: 0; right: 0; height: 26px; border-radius: 16px; background: #fff4f0; }
+  .icing::after {
+    content: ""; position: absolute; bottom: -10px; left: 0; right: 0; height: 16px;
+    background: radial-gradient(circle at 12px 0, #fff4f0 12px, transparent 13px) repeat-x;
+    background-size: 24px 16px;
+  }
+  .top    { width: 200px; height: 70px; background: #ffafcc; z-index: 3; }
+  .middle { width: 260px; height: 80px; background: #ff8fab; z-index: 2; margin-top: -8px; }
+  .bottom { width: 300px; height: 90px; background: #fb6f92; z-index: 1; margin-top: -8px; }
+  .plate {
+    width: 340px; height: 22px;
+    background: linear-gradient(#e9e9f0, #b9b9c8);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+
+  /* 微信红包卡片 */
+  #redpacket {
+    position: relative;
+    width: 230px; height: 300px;
+    margin-top: 26px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f5563f 0%, #e8492f 55%, #d33d27 100%);
+    box-shadow: 0 14px 34px rgba(180,40,20,.55);
+    cursor: pointer;
+    transition: transform .2s;
+    display: none;
+    overflow: hidden;
+  }
+  #redpacket.show { display: block; animation: drop .6s ease; }
+  #redpacket:hover { transform: translateY(-4px); }
+  @keyframes drop { from { transform: translateY(-40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  /* 顶部信息 */
+  #redpacket .rp-top {
+    padding: 26px 18px 0; text-align: center;
+  }
+  #redpacket .rp-avatar {
+    width: 34px; height: 34px; border-radius: 8px; margin: 0 auto 8px;
+    background: linear-gradient(135deg, #ffd76b, #ffb02e);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  #redpacket .rp-from { color: #ffe9c7; font-size: 13px; opacity: .9; }
+  #redpacket .rp-greet { color: #ffe9c7; font-size: 20px; font-weight: 700; margin-top: 24px; letter-spacing: 2px; }
+  /* 金色开按钮 */
+  #redpacket .rp-open {
+    position: absolute; bottom: -46px; left: 50%; transform: translateX(-50%);
+    width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #ffe7a8, #e8b23a 70%, #d99a1f 100%);
+    box-shadow: 0 6px 16px rgba(0,0,0,.3), inset 0 -4px rgba(0,0,0,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 900; color: #b01818;
+    border: 5px solid #fff3d6;
+    transition: transform .15s;
+  }
+  #redpacket:hover .rp-open { transform: translateX(-50%) scale(1.06); }
+  #redpacket.opened { filter: brightness(.92); }
+  #redpacket.opened .rp-open { font-size: 13px; color: #b01818; }
+
+  /* 控制区 */
+  .controls {
+    margin-top: 34px;
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center;
+    max-width: 92vw;
+  }
+  button, input {
+    font-family: inherit; font-size: 15px; border: none; border-radius: 999px;
+    padding: 11px 18px; cursor: pointer; transition: transform .12s, box-shadow .2s, background .2s;
+  }
+  button {
+    background: linear-gradient(135deg, #ffd86b, #ff8a8a); color: #5a2a00; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+  button:active { transform: translateY(0); }
+  button.ghost { background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(4px); }
+  input {
+    background: rgba(255,255,255,.9); color: #333; cursor: text; min-width: 150px; outline: none;
+  }
+
+  /* 通用弹窗 */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #fff; color: #333; border-radius: 18px; padding: 26px;
+    width: min(420px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: pop .25s ease;
+  }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 { font-size: 20px; margin-bottom: 14px; color: #e8492f; }
+  .modal label { display: block; font-size: 13px; margin: 12px 0 4px; color: #666; }
+  .modal input {
+    width: 100%; background: #f3f3f7; border: 2px solid transparent; min-width: 0;
+    border-radius: 10px; padding: 10px 14px;
+  }
+  .modal input:focus { border-color: #ff8a8a; }
+  .modal .row { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .modal .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .modal .msg.err { color: #d62828; }
+
+  /* 微信风格"已领取/拆开"弹窗 */
+  .wx-reward {
+    background: linear-gradient(180deg, #f5563f, #e0432c);
+    color: #fff; border-radius: 18px; padding: 0; overflow: hidden;
+    width: min(360px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: pop .25s ease; text-align: center;
+  }
+  .wx-reward .head { padding: 30px 20px 16px; }
+  .wx-reward .from { font-size: 15px; opacity: .9; }
+  .wx-reward .wish { font-size: 16px; margin-top: 8px; opacity: .95; }
+  .wx-reward .amt { font-size: 46px; font-weight: 800; margin-top: 22px; }
+  .wx-reward .amt small { font-size: 20px; font-weight: 600; }
+  .wx-reward .unit { font-size: 13px; opacity: .8; margin-top: 4px; }
+  .wx-reward .foot {
+    background: #fff; color: #576b95; padding: 16px; font-size: 14px; margin-top: 26px;
+    cursor: pointer;
+  }
+  .wx-reward .coin { font-size: 30px; margin-top: 10px; }
+
+  .hint { position: fixed; bottom: 12px; font-size: 12px; opacity: .55; text-align: center; width: 100%; padding: 0 10px; }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <h1 id="message">🎂 20岁生日快乐！</h1>
+  <p id="subtitle">点击蛋糕或对着麦克风吹气，许个愿吧～</p>
+
+  <div class="stage" id="stage" title="点击吹灭蜡烛">
+    <div class="candles" id="candles"></div>
+    <div class="cake">
+      <div class="layer top"><div class="icing"></div></div>
+      <div class="layer middle"><div class="icing"></div></div>
+      <div class="layer bottom"><div class="icing"></div></div>
+    </div>
+    <div class="plate"></div>
+  </div>
+
+  <!-- 微信红包 -->
+  <div id="redpacket" title="点击拆红包">
+    <div class="rp-top">
+      <div class="rp-avatar">🎂</div>
+      <div class="rp-from" id="rpFromLabel">来自 好友 的红包</div>
+      <div class="rp-greet">生日快乐<br>大吉大利</div>
+    </div>
+    <div class="rp-open" id="rpOpenBtn">開</div>
+  </div>
+
+  <div class="controls">
+    <input id="nameInput" type="text" placeholder="寿星名字，如：小明" maxlength="12">
+    <button id="setName">设置名字</button>
+    <button id="relight" class="ghost">🔄 重新点燃</button>
+    <button id="micBtn" class="ghost">🎤 用麦克风吹</button>
+    <button id="setupRP" class="ghost">🧧 发微信红包</button>
+    <button id="shareRP" class="ghost">🔗 生成链接/二维码</button>
+  </div>
+
+  <p class="hint">玩法：吹灭蜡烛 → 拆红包（需答对你设置的问题）。点「发微信红包」先设置金额和问题 🌬️</p>
+
+  <!-- 设置红包弹窗 -->
+  <div class="modal-bg" id="setupModal">
+    <div class="modal">
+      <h2>🧧 发一个微信红包</h2>
+      <label>发红包的人（显示在红包上）</label>
+      <input id="rpFrom" type="text" placeholder="如：爸爸 / 你的名字" maxlength="16">
+      <label>红包金额（元）</label>
+      <input id="rpAmount" type="number" min="0" step="0.01" placeholder="如：520">
+      <label>领取问题（答对才能拆）</label>
+      <input id="rpQuestion" type="text" placeholder="如：我们第一次见面在哪个城市？">
+      <label>正确答案</label>
+      <input id="rpAnswer" type="text" placeholder="如：北京">
+      <div class="msg" id="setupMsg"></div>
+      <div class="row">
+        <button class="ghost" id="setupCancel" style="color:#666;background:#eee;">取消</button>
+        <button id="setupSave">发出去</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题弹窗 -->
+  <div class="modal-bg" id="qModal">
+    <div class="modal">
+      <h2>🧧 回答问题领红包</h2>
+      <label id="qLabel">问题</label>
+      <input id="answerInput" type="text" placeholder="输入你的答案">
+      <div class="msg" id="qMsg"></div>
+      <div class="row">
+        <button class="ghost" id="qCancel" style="color:#666;background:#eee;">关闭</button>
+        <button id="answerSubmit">拆红包</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享链接/二维码弹窗 -->
+  <div class="modal-bg" id="shareModal">
+    <div class="modal">
+      <h2>🔗 把红包发给寿星</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:6px;">复制下面的链接发给寿星，或让 TA 扫二维码。打开后红包设置自动生效。</p>
+      <label>专属链接</label>
+      <input id="shareLink" type="text" readonly onclick="this.select()">
+      <div id="qrBox" style="text-align:center;margin-top:16px;min-height:180px;">
+        <img id="qrImg" alt="二维码" style="width:180px;height:180px;border-radius:10px;background:#fff;display:none;">
+        <div id="qrTip" style="font-size:12px;color:#999;margin-top:8px;"></div>
+      </div>
+      <div class="msg" id="shareMsg"></div>
+      <div class="row">
+        <button class="ghost" id="shareClose" style="color:#666;background:#eee;">关闭</button>
+        <button id="copyLink">📋 复制链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信领取结果弹窗 -->
+  <div class="modal-bg" id="rewardModal">
+    <div class="wx-reward">
+      <div class="head">
+        <div class="from" id="rwFrom">好友 的红包</div>
+        <div class="wish">恭喜发财，生日快乐 🎉</div>
+        <div class="amt" id="rwAmount"><small>¥</small>0.00</div>
+        <div class="unit">已存入零钱（演示）</div>
+        <div class="coin">🪙</div>
+      </div>
+      <div class="foot" id="rwClose">查看领取详情 ›</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  /* ---------- 数字蜡烛（20岁） ---------- */
+  const AGE = "20";
+  const candlesEl = document.getElementById('candles');
+  const stage = document.getElementById('stage');
+  const subtitle = document.getElementById('subtitle');
+  const messageEl = document.getElementById('message');
+
+  function buildCandles() {
+    candlesEl.innerHTML = '';
+    for (const d of AGE) {
+      const c = document.createElement('div');
+      c.className = 'digit-candle';
+      c.innerHTML = `<div class="flame"></div><div class="smoke"></div><span>${d}</span>`;
+      candlesEl.appendChild(c);
+    }
+  }
+  buildCandles();
+
+  const allCandles = () => [...document.querySelectorAll('.digit-candle')];
+  const litCandles = () => allCandles().filter(c => !c.classList.contains('out'));
+
+  function blowOut(candle) {
+    if (!candle || candle.classList.contains('out')) return;
+    candle.classList.add('out');
+    const smoke = candle.querySelector('.smoke');
+    smoke.style.animation = 'none'; void smoke.offsetWidth; smoke.style.animation = '';
+    checkAllOut();
+  }
+  function checkAllOut() {
+    if (litCandles().length === 0) {
+      subtitle.textContent = '🎉 愿望成真！20岁生日快乐！记得拆红包 🧧';
+      celebrate();
+      if (redpacket.dataset.set === '1') redpacket.classList.add('show');
+    }
+  }
+
+  candlesEl.addEventListener('click', e => {
+    const c = e.target.closest('.digit-candle');
+    if (c) { e.stopPropagation(); blowOut(c); }
+  });
+  stage.addEventListener('click', () => { const lit = litCandles(); if (lit.length) blowOut(lit[0]); });
+
+  /* ---------- 多条祝福语：自动轮换 ---------- */
+  const blessings = [
+    "🎂 20岁生日快乐！",
+    "🌟 愿你前程似锦，未来可期！",
+    "🎈 二十岁，正是最好的年纪！",
+    "💖 岁岁平安，年年有今朝！",
+    "🍀 愿所求皆如愿，所行皆坦途！",
+    "✨ 青春正好，愿你闪闪发光！",
+    "🎁 新的一岁，做喜欢的事，见想见的人！",
+    "🌈 愿你笑口常开，好运连连！",
+    "🚀 二十岁的你，星辰大海皆可期！",
+    "🥳 长大一岁，依然可爱如初！"
+  ];
+  let blessIdx = 0, currentName = "";
+  function textFor(i) {
+    const base = blessings[i];
+    return currentName ? base.replace("！", `，${currentName}！`) : base;
+  }
+  function showBlessing() { messageEl.textContent = textFor(blessIdx); }
+  // 每 3.5 秒自动淡出淡入切换下一句
+  setInterval(() => {
+    messageEl.classList.add('fade');
+    setTimeout(() => {
+      blessIdx = (blessIdx + 1) % blessings.length;
+      showBlessing();
+      messageEl.classList.remove('fade');
+    }, 500);
+  }, 3500);
+
+  const nameInput = document.getElementById('nameInput');
+  document.getElementById('setName').addEventListener('click', () => {
+    currentName = nameInput.value.trim();
+    showBlessing();
+  });
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('setName').click(); });
+
+  /* ---------- 重新点燃 ---------- */
+  document.getElementById('relight').addEventListener('click', () => {
+    allCandles().forEach(c => c.classList.remove('out'));
+    subtitle.textContent = '点击蛋糕或对着麦克风吹气，许个愿吧～';
+  });
+
+  /* ---------- 微信红包 ---------- */
+  const redpacket = document.getElementById('redpacket');
+  const setupModal = document.getElementById('setupModal');
+  const qModal = document.getElementById('qModal');
+  const rewardModal = document.getElementById('rewardModal');
+
+  document.getElementById('setupRP').addEventListener('click', () => {
+    setupModal.classList.add('show');
+    document.getElementById('setupMsg').textContent = '';
+  });
+  document.getElementById('setupCancel').addEventListener('click', () => setupModal.classList.remove('show'));
+  document.getElementById('setupSave').addEventListener('click', () => {
+    const from = document.getElementById('rpFrom').value.trim() || '好友';
+    const amount = document.getElementById('rpAmount').value.trim();
+    const question = document.getElementById('rpQuestion').value.trim();
+    const answer = document.getElementById('rpAnswer').value.trim();
+    const msg = document.getElementById('setupMsg');
+    if (!amount || Number(amount) <= 0) { msg.className = 'msg err'; msg.textContent = '请输入有效金额'; return; }
+    if (!question) { msg.className = 'msg err'; msg.textContent = '请设置一个问题'; return; }
+    if (!answer) { msg.className = 'msg err'; msg.textContent = '请填写正确答案'; return; }
+    redpacket.dataset.from = from;
+    redpacket.dataset.amount = amount;
+    redpacket.dataset.question = question;
+    redpacket.dataset.answer = answer;
+    redpacket.dataset.set = '1';
+    redpacket.dataset.opened = '';
+    redpacket.classList.remove('opened');
+    document.getElementById('rpOpenBtn').textContent = '開';
+    document.getElementById('rpFromLabel').textContent = `来自 ${from} 的红包`;
+    redpacket.classList.add('show');
+    setupModal.classList.remove('show');
+    subtitle.textContent = '红包已发出！吹灭蜡烛后就能拆 🧧';
+  });
+
+  // 点红包 → 答题
+  redpacket.addEventListener('click', () => {
+    if (redpacket.dataset.set !== '1') return;
+    if (redpacket.dataset.opened === '1') { openReward(); return; }
+    document.getElementById('qLabel').textContent = redpacket.dataset.question;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('qMsg').textContent = '';
+    qModal.classList.add('show');
+    document.getElementById('answerInput').focus();
+  });
+
+  function norm(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ''); }
+  function openReward() {
+    const from = redpacket.dataset.from || '好友';
+    const amt = Number(redpacket.dataset.amount);
+    document.getElementById('rwFrom').textContent = `${from} 的红包`;
+    document.getElementById('rwAmount').innerHTML = `<small>¥</small>${amt.toFixed(2)}`;
+    rewardModal.classList.add('show');
+  }
+  document.getElementById('answerSubmit').addEventListener('click', () => {
+    const input = document.getElementById('answerInput').value;
+    const msg = document.getElementById('qMsg');
+    if (norm(input) === norm(redpacket.dataset.answer)) {
+      redpacket.dataset.opened = '1';
+      redpacket.classList.add('opened');
+      document.getElementById('rpOpenBtn').textContent = '已领';
+      qModal.classList.remove('show');
+      openReward();
+      celebrate();
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = '答案不对哦，再想想～';
+    }
+  });
+  document.getElementById('answerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('answerSubmit').click();
+  });
+  document.getElementById('qCancel').addEventListener('click', () => qModal.classList.remove('show'));
+  document.getElementById('rwClose').addEventListener('click', () => rewardModal.classList.remove('show'));
+  [setupModal, qModal, rewardModal].forEach(m =>
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+
+  /* ---------- 分享：把红包编码进链接/二维码 ---------- */
+  const shareModal = document.getElementById('shareModal');
+  // UTF-8 安全的 base64url 编解码
+  function b64encode(str) {
+    return btoa(unescape(encodeURIComponent(str)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64decode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function applyRP(cfg) {
+    redpacket.dataset.from = cfg.f || '好友';
+    redpacket.dataset.amount = cfg.m;
+    redpacket.dataset.question = cfg.q;
+    redpacket.dataset.answer = cfg.a;
+    redpacket.dataset.set = '1';
+    redpacket.dataset.opened = '';
+    redpacket.classList.remove('opened');
+    document.getElementById('rpOpenBtn').textContent = '開';
+    document.getElementById('rpFromLabel').textContent = `来自 ${redpacket.dataset.from} 的红包`;
+  }
+
+  document.getElementById('shareRP').addEventListener('click', () => {
+    const msg = document.getElementById('shareMsg');
+    if (redpacket.dataset.set !== '1') {
+      shareModal.classList.add('show');
+      msg.className = 'msg err';
+      msg.textContent = '请先点「发微信红包」设置金额和问题，再生成链接。';
+      document.getElementById('shareLink').value = '';
+      document.getElementById('qrImg').style.display = 'none';
+      document.getElementById('qrTip').textContent = '';
+      return;
+    }
+    msg.textContent = '';
+    const cfg = {
+      f: redpacket.dataset.from,
+      m: redpacket.dataset.amount,
+      q: redpacket.dataset.question,
+      a: redpacket.dataset.answer
+    };
+    const token = b64encode(JSON.stringify(cfg));
+    const base = location.origin && location.origin !== 'null'
+      ? location.origin + location.pathname
+      : location.href.split('#')[0];
+    const url = base + '#rp=' + token;
+    document.getElementById('shareLink').value = url;
+
+    // 二维码：用在线服务生成（需联网）
+    const qrImg = document.getElementById('qrImg');
+    const qrTip = document.getElementById('qrTip');
+    qrImg.onload = () => { qrImg.style.display = 'inline-block'; qrTip.textContent = '用微信扫一扫上面的二维码'; };
+    qrImg.onerror = () => { qrImg.style.display = 'none'; qrTip.textContent = '二维码需要联网生成，可直接复制链接发送'; };
+    qrImg.style.display = 'none';
+    qrTip.textContent = '二维码生成中…';
+    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
+
+    // 本地文件打开时提醒
+    if (location.protocol === 'file:') {
+      msg.className = 'msg err';
+      msg.textContent = '注意：这是本地文件链接，只在你这台电脑有效。要发给别人，请把网页放到网上（如 GitHub Pages）再生成链接。';
+    }
+    shareModal.classList.add('show');
+  });
+  document.getElementById('shareClose').addEventListener('click', () => shareModal.classList.remove('show'));
+  shareModal.addEventListener('click', e => { if (e.target === shareModal) shareModal.classList.remove('show'); });
+  document.getElementById('copyLink').addEventListener('click', async () => {
+    const link = document.getElementById('shareLink').value;
+    const msg = document.getElementById('shareMsg');
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      msg.className = 'msg'; msg.style.color = '#2a9d4a'; msg.textContent = '✅ 已复制，去微信粘贴发送吧！';
+    } catch {
+      document.getElementById('shareLink').select();
+      msg.className = 'msg'; msg.style.color = '#2a9d4a'; msg.textContent = '请按 Ctrl+C 复制选中的链接';
+    }
+  });
+
+  // 打开页面时：若链接里带红包配置，自动生效
+  (function loadFromHash() {
+    const m = location.hash.match(/rp=([^&]+)/);
+    if (!m) return;
+    try {
+      const cfg = JSON.parse(b64decode(m[1]));
+      if (cfg && cfg.m && cfg.q && cfg.a) {
+        applyRP(cfg);
+        subtitle.textContent = `🎁 ${cfg.f || '好友'} 给你发了个红包！吹灭蜡烛来拆 🧧`;
+      }
+    } catch (e) { /* 链接损坏则忽略 */ }
+  })();
+
+  /* ---------- 麦克风吹气 ---------- */
+  const micBtn = document.getElementById('micBtn');
+  let audioCtx, analyser, micStream, rafId, micOn = false;
+  micBtn.addEventListener('click', async () => {
+    if (micOn) { stopMic(); return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      micOn = true;
+      micBtn.textContent = '🛑 关闭麦克风';
+      subtitle.textContent = '🌬️ 对着麦克风用力吹气！';
+      detectBlow();
+    } catch (err) {
+      subtitle.textContent = '⚠️ 无法访问麦克风，可直接点击蜡烛吹灭';
+    }
+  });
+  function stopMic() {
+    micOn = false;
+    cancelAnimationFrame(rafId);
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    if (audioCtx) audioCtx.close();
+    micBtn.textContent = '🎤 用麦克风吹';
+  }
+  function detectBlow() {
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const loop = () => {
+      analyser.getByteFrequencyData(data);
+      let sum = 0; for (let i = 0; i < 32; i++) sum += data[i];
+      if (sum / 32 > 90) { const lit = litCandles(); if (lit.length) blowOut(lit[0]); }
+      if (micOn) rafId = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  /* ---------- 撒花 ---------- */
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let pieces = [], confettiRaf = null;
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+  const colors = ['#ffd86b','#ff8fab','#8ecae6','#95d5b2','#ffafcc','#ffb703','#caffbf'];
+  function celebrate() {
+    for (let i = 0; i < 180; i++) {
+      pieces.push({
+        x: Math.random()*canvas.width, y: -20 - Math.random()*canvas.height,
+        w: 6+Math.random()*8, h: 8+Math.random()*10, color: colors[i%colors.length],
+        vx: -2+Math.random()*4, vy: 2+Math.random()*4, rot: Math.random()*Math.PI, vr: -0.2+Math.random()*0.4
+      });
+    }
+    if (!confettiRaf) drawConfetti();
+  }
+  function drawConfetti() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.vy+=0.04;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    pieces = pieces.filter(p => p.y < canvas.height + 30);
+    if (pieces.length) confettiRaf = requestAnimationFrame(drawConfetti);
+    else { confettiRaf = null; ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+})();
+</script>
+</body>
+</html>
