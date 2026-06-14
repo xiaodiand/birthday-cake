@@ -234,7 +234,14 @@
   }
   .wx-reward .from { font-size: 15px; opacity: .95; }
   .wx-reward .wish { font-size: 15px; margin-top: 6px; opacity: .9; }
-  .wx-reward .amt { font-size: 46px; font-weight: 800; margin-top: 18px; color: #ffd76b; }
+  .wx-reward .amt { font-size: 46px; font-weight: 800; margin-top: 18px; color: #ffd76b; display: inline-block; text-shadow: 0 0 14px rgba(255,215,107,.5); }
+  @keyframes amtBump {
+    0%   { transform: scale(.5); opacity: .2; }
+    55%  { transform: scale(1.18); }
+    75%  { transform: scale(.94); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .wx-reward .amt.bump { animation: amtBump .7s cubic-bezier(.2,.7,.3,1.4); }
   .wx-reward .amt small { font-size: 20px; font-weight: 600; }
   .wx-reward .unit { font-size: 13px; opacity: .85; margin-top: 4px; }
   .wx-reward .foot {
@@ -504,11 +511,24 @@
   });
 
   function norm(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ''); }
+  // 金额从 0 跳动累加 + 弹一下
+  function animateAmount(el, target) {
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    const dur = 900, start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      el.innerHTML = `<small>¥</small>${(target * eased).toFixed(2)}`;
+      if (t < 1) requestAnimationFrame(step);
+      else el.innerHTML = `<small>¥</small>${target.toFixed(2)}`;
+    };
+    requestAnimationFrame(step);
+  }
   function openReward() {
     const from = redpacket.dataset.from || '好友';
     const amt = Number(redpacket.dataset.amount);
     document.getElementById('rwFrom').textContent = `${from} 的红包`;
-    document.getElementById('rwAmount').innerHTML = `<small>¥</small>${amt.toFixed(2)}`;
+    animateAmount(document.getElementById('rwAmount'), amt);
     const code = redpacket.dataset.code || '';
     const codeBox = document.getElementById('rwCodeBox');
     const noCode = document.getElementById('rwNoCode');
