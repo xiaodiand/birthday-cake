@@ -261,7 +261,7 @@
 <body>
   <canvas id="confetti"></canvas>
 
-  <h1 id="message">🎂 20岁生日快乐！</h1>
+  <h1 id="message">20岁生日快乐！🎂</h1>
   <p id="subtitle">点击蛋糕或对着麦克风吹气，许个愿吧～</p>
 
   <div class="stage" id="stage" title="点击吹灭蜡烛">
@@ -423,21 +423,21 @@
 
   /* ---------- 多条祝福语：自动轮换 ---------- */
   const blessings = [
-    "🎂 20岁生日快乐！",
-    "🌟 愿你前程似锦，未来可期！",
-    "🎈 二十岁，正是最好的年纪！",
-    "💖 岁岁平安，年年有今朝！",
-    "🍀 愿所求皆如愿，所行皆坦途！",
-    "✨ 青春正好，愿你闪闪发光！",
-    "🎁 新的一岁，做喜欢的事，见想见的人！",
-    "🌈 愿你笑口常开，好运连连！",
-    "🚀 二十岁的你，星辰大海皆可期！",
-    "🥳 长大一岁，依然可爱如初！"
+    "20岁生日快乐！🎂",
+    "愿你前程似锦，未来可期！🌟",
+    "二十岁，正是最好的年纪！🎈",
+    "岁岁平安，年年有今朝！💖",
+    "愿你所求皆如愿，所行皆坦途！🍀",
+    "青春正好，愿你闪闪发光！✨",
+    "新的一岁，做喜欢的事，见想见的人！🎁",
+    "愿你笑口常开，好运连连！🌈",
+    "星辰大海皆可期，未来等你闯！🚀",
+    "长大一岁，依然可爱如初！🥳"
   ];
   let blessIdx = 0, currentName = "";
   function textFor(i) {
     const base = blessings[i];
-    return currentName ? base.replace("！", `，${currentName}！`) : base;
+    return currentName ? `${currentName}，${base}` : base;
   }
   function showBlessing() { messageEl.textContent = textFor(blessIdx); }
   // 每 3.5 秒自动淡出淡入切换下一句
@@ -514,7 +514,7 @@
   // 金额从 0 跳动累加 + 弹一下
   function animateAmount(el, target) {
     el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-    const dur = 900, start = performance.now();
+    const dur = 2400, start = performance.now();
     const step = (now) => {
       const t = Math.min(1, (now - start) / dur);
       const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
@@ -618,7 +618,8 @@
       m: redpacket.dataset.amount,
       q: redpacket.dataset.question,
       a: redpacket.dataset.answer,
-      c: redpacket.dataset.code || ''
+      c: redpacket.dataset.code || '',
+      n: currentName || ''
     };
     const token = b64encode(JSON.stringify(cfg));
     const base = location.origin && location.origin !== 'null'
@@ -658,7 +659,16 @@
     }
   });
 
-  // 打开页面时：若链接里带红包配置，自动生效
+  // 收礼人模式：隐藏"设置/分享"等只属于发送者的按钮，界面精简
+  function enterGuestMode() {
+    ['nameInput', 'setName', 'setupRP', 'shareRP'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    document.querySelector('.hint').textContent = '玩法：点蛋糕（或用麦克风）吹灭蜡烛 → 拆红包 → 答对问题领取 🧧';
+  }
+
+  // 打开页面时：若链接里带红包配置，自动生效，并进入收礼人模式
   (function loadFromHash() {
     const m = location.hash.match(/rp=([^&]+)/);
     if (!m) return;
@@ -666,6 +676,8 @@
       const cfg = JSON.parse(b64decode(m[1]));
       if (cfg && cfg.m && cfg.q && cfg.a) {
         applyRP(cfg);
+        if (cfg.n) { currentName = cfg.n; showBlessing(); }
+        enterGuestMode();
         subtitle.textContent = `🎁 ${cfg.f || '好友'} 给你发了个红包！吹灭蜡烛来拆 🧧`;
       }
     } catch (e) { /* 链接损坏则忽略 */ }
