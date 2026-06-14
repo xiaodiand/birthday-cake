@@ -218,24 +218,34 @@
   .modal .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
   .modal .msg.err { color: #d62828; }
 
-  /* 微信风格"已领取/拆开"弹窗 */
+  /* 支付宝风格领取弹窗 */
   .wx-reward {
-    background: linear-gradient(180deg, #f5563f, #e0432c);
+    background: linear-gradient(180deg, #1c8cff 0%, #1677ff 45%, #0a63e0 100%);
     color: #fff; border-radius: 18px; padding: 0; overflow: hidden;
     width: min(360px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.5);
     animation: pop .25s ease; text-align: center;
   }
-  .wx-reward .head { padding: 30px 20px 16px; }
-  .wx-reward .from { font-size: 15px; opacity: .9; }
-  .wx-reward .wish { font-size: 16px; margin-top: 8px; opacity: .95; }
-  .wx-reward .amt { font-size: 46px; font-weight: 800; margin-top: 22px; }
-  .wx-reward .amt small { font-size: 20px; font-weight: 600; }
-  .wx-reward .unit { font-size: 13px; opacity: .8; margin-top: 4px; }
-  .wx-reward .foot {
-    background: #fff; color: #576b95; padding: 16px; font-size: 14px; margin-top: 26px;
-    cursor: pointer;
+  .wx-reward .head { padding: 28px 20px 16px; }
+  .ali-logo {
+    width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 12px;
+    background: #fff; color: #1677ff; font-size: 30px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
   }
-  .wx-reward .coin { font-size: 30px; margin-top: 10px; }
+  .wx-reward .from { font-size: 15px; opacity: .95; }
+  .wx-reward .wish { font-size: 15px; margin-top: 6px; opacity: .9; }
+  .wx-reward .amt { font-size: 46px; font-weight: 800; margin-top: 18px; color: #ffd76b; }
+  .wx-reward .amt small { font-size: 20px; font-weight: 600; }
+  .wx-reward .unit { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .wx-reward .foot {
+    background: #fff; color: #1677ff; padding: 16px; font-size: 15px; font-weight: 600;
+    margin-top: 22px; cursor: pointer;
+  }
+  .wx-reward .coin { font-size: 30px; margin-top: 8px; }
+  .ali-steps {
+    text-align: left; font-size: 12.5px; line-height: 1.9; opacity: .95;
+    margin-top: 12px; padding: 10px 12px; background: rgba(255,255,255,.14); border-radius: 10px;
+  }
 
   .hint { position: fixed; bottom: 12px; font-size: 12px; opacity: .55; text-align: center; width: 100%; padding: 0 10px; }
   canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
@@ -272,16 +282,16 @@
     <button id="setName">设置名字</button>
     <button id="relight" class="ghost">🔄 重新点燃</button>
     <button id="micBtn" class="ghost">🎤 用麦克风吹</button>
-    <button id="setupRP" class="ghost">🧧 发微信红包</button>
+    <button id="setupRP" class="ghost">🧧 设置支付宝红包</button>
     <button id="shareRP" class="ghost">🔗 生成链接/二维码</button>
   </div>
 
-  <p class="hint">玩法：吹灭蜡烛 → 拆红包（需答对你设置的问题）。点「发微信红包」先设置金额和问题 🌬️</p>
+  <p class="hint">玩法：吹灭蜡烛 → 拆红包（需答对你设置的问题）→ 揭晓支付宝口令到账。点「设置支付宝红包」先填金额、问题和口令 🌬️</p>
 
   <!-- 设置红包弹窗 -->
   <div class="modal-bg" id="setupModal">
     <div class="modal">
-      <h2>🧧 发一个微信红包</h2>
+      <h2>🧧 设置一个支付宝红包</h2>
       <label>发红包的人（显示在红包上）</label>
       <input id="rpFrom" type="text" placeholder="如：爸爸 / 你的名字" maxlength="16">
       <label>红包金额（元）</label>
@@ -337,19 +347,26 @@
   <div class="modal-bg" id="rewardModal">
     <div class="wx-reward">
       <div class="head">
+        <div class="ali-logo">支</div>
         <div class="from" id="rwFrom">好友 的红包</div>
-        <div class="wish">恭喜发财，生日快乐 🎉</div>
+        <div class="wish">支付宝口令红包 · 生日快乐 🎉</div>
         <div class="amt" id="rwAmount"><small>¥</small>0.00</div>
-        <div class="coin">🪙</div>
-        <div id="rwCodeBox" style="margin-top:18px;background:rgba(0,0,0,.18);border-radius:12px;padding:14px;">
-          <div style="font-size:12px;opacity:.9;">📋 支付宝口令（复制后打开支付宝粘贴领取）</div>
-          <div id="rwCode" style="font-size:24px;font-weight:800;letter-spacing:1px;margin:8px 0;word-break:break-all;">—</div>
-          <button id="copyCode" style="background:#fff;color:#e8492f;padding:8px 18px;font-size:14px;">复制口令</button>
+        <div class="unit">真实金额以支付宝领取为准</div>
+        <div id="rwCodeBox" style="margin-top:16px;background:rgba(255,255,255,.16);border-radius:12px;padding:14px;">
+          <div style="font-size:12px;opacity:.95;">🎁 支付宝口令</div>
+          <div id="rwCode" style="font-size:26px;font-weight:800;letter-spacing:1px;margin:8px 0;word-break:break-all;">—</div>
+          <button id="copyCode" style="background:#ffd76b;color:#8a5a00;padding:9px 22px;font-size:14px;font-weight:700;">📋 复制口令</button>
           <div id="copyCodeMsg" style="font-size:12px;margin-top:8px;min-height:16px;opacity:.95;"></div>
+          <div class="ali-steps">
+            1️⃣ 复制上面的口令<br>
+            2️⃣ 打开「支付宝」App<br>
+            3️⃣ 在首页顶部搜索框粘贴口令<br>
+            4️⃣ 点开即可领取红包到账 💰
+          </div>
         </div>
         <div id="rwNoCode" class="unit" style="display:none;">恭喜领取成功 🎉</div>
       </div>
-      <div class="foot" id="rwClose">完成 ›</div>
+      <div class="foot" id="rwClose">去支付宝领取 ›</div>
     </div>
   </div>
 
